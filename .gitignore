@@ -2,3 +2,8 @@
 /dist/
 /data/
 npm-debug.log
+
+# secrets
+.env
+nginx/certs/*.key
+nginx/certs/*.crt
