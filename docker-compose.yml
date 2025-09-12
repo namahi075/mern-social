@@ -45,3 +45,13 @@ services:
       - ./nginx/certs/server.crt:/etc/ssl/certs/nginx.crt:ro
       - ./nginx/certs/server.key:/etc/ssl/private/nginx.key:ro
 
+ # --- Independent GUI Container ---
+  guidocker:
+    image: dorowu/ubuntu-desktop-lxde-vnc
+    container_name: gui-docker
+    networks: [app-net]
+    ports:
+      - "6080:80"   # Browser GUI access
+      - "5900:5900" # Optional VNC access
+    volumes:
+      - ./workspace:/workspace
