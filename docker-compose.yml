@@ -10,48 +10,47 @@ services:
   mongo:
     image: mongo:6
     networks: [app-net]
-    volumes: [ mongo_data:/data/db ]
-    ports: ["27017:27017"]
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
 
   mongo-express:
     image: mongo-express:1.0.2
-    depends_on: [mongo]
+    depends_on:
+      - mongo
     environment:
       - ME_CONFIG_MONGODB_SERVER=mongo
       - ME_CONFIG_MONGODB_PORT=27017
       - ME_CONFIG_BASICAUTH_USERNAME=admin
       - ME_CONFIG_BASICAUTH_PASSWORD=admin123
     networks: [app-net]
-    ports: ["8081:8081"]
+    ports:
+      - "8081:8081"
 
   app:
     build: .
-    depends_on: [mongo]
+    depends_on:
+      - mongo
     environment:
       - PORT=3000
       - MONGODB_URI=mongodb://mongo:27017/mernsocial
-      - MONGO_URI=mongodb://mongo:27017/mernsocial
       - JWT_SECRET=dev-secret
     networks: [app-net]
-    ports: ["3000:3000"]
+    ports:
+      - "3000:3000"
 
   nginx:
     image: nginx:1.25-alpine
-    depends_on: [app, mongo-express]
+    depends_on:
+      - app
+      - mongo-express
     networks: [app-net]
-    ports: ["443:443"]
+    ports:
+      - "80:80"
+      - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/certs/server.crt:/etc/ssl/certs/nginx.crt:ro
       - ./nginx/certs/server.key:/etc/ssl/private/nginx.key:ro
 
- # --- Independent GUI Container ---
-  guidocker:
-    image: dorowu/ubuntu-desktop-lxde-vnc
-    container_name: gui-docker
-    networks: [app-net]
-    ports:
-      - "6080:80"   # Browser GUI access
-      - "5900:5900" # Optional VNC access
-    volumes:
-      - ./workspace:/workspace
