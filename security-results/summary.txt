@@ -1,0 +1,29 @@
+=== Automated Dependency Testing Summary ===
+
+Client (Before):
+low: 6
+moderate: 11
+high: 22
+critical: 2
+total: 41
+
+Client (After):
+low: 6
+moderate: 11
+high: 22
+critical: 2
+total: 41
+
+Server (Before):
+low: 2
+moderate: 2
+high: 7
+critical: 0
+total: 9
+
+Server (After):
+low: 2
+moderate: 2
+high: 7
+critical: 0
+total: 9
