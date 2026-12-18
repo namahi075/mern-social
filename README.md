@@ -1,58 +1,82 @@
-# MERN Social 2.0
-- *Looking for the first edition code? [Check here](https://github.com/shamahoque/mern-social/tree/master)*
+# MERN Social: Containerised with Docker and Security Tested
 
-A simple social media application with users, posts, likes and comments - developed using React, Node, Express and MongoDB. 
+A full-stack MERN social media app (users, posts, likes and comments) that our team **containerised with Docker Compose**, served over **HTTPS through an Nginx reverse proxy**, and **security tested with OWASP ZAP**.
 
-![MERN Social](https://s3.amazonaws.com/mernbook/git+/social.png "MERN Social")
-
-### [Live Demo](http://social2.mernbook.com/ "MERN Social")
-
-#### What you need to run this code
-1. Node (13.12.0)
-2. NPM (6.14.4) or Yarn (1.22.4)
-3. MongoDB (4.2.0)
-
-####  How to run this code
-1. Make sure MongoDB is running on your system 
-2. Clone this repository
-3. Open command line in the cloned folder,
-   - To install dependencies, run ```  npm install  ``` or ``` yarn ```
-   - To run the application for development, run ```  npm run development  ``` or ``` yarn development ```
-4. Open [localhost:3000](http://localhost:3000/) in the browser
----- 
-### More applications built using this stack
-
-* [MERN Skeleton](https://github.com/shamahoque/mern-social/tree/second-edition)
-* [MERN Classroom](https://github.com/shamahoque/mern-classroom)
-* [MERN Marketplace](https://github.com/shamahoque/mern-marketplace/tree/second-edition)
-* [MERN Expense Tracker](https://github.com/shamahoque/mern-expense-tracker)
-* [MERN Mediastream](https://github.com/shamahoque/mern-mediastream/tree/second-edition)
-* [MERN VR Game](https://github.com/shamahoque/mern-vrgame/tree/second-edition)
-
-Learn more at [mernbook.com](http://www.mernbook.com/)
-
-----
-## Get the book
-#### [Full-Stack React Projects - Second Edition](https://www.packtpub.com/web-development/full-stack-react-projects-second-edition)
-*Learn MERN stack development by building modern web apps using MongoDB, Express, React, and Node.js*
-
-<a href="https://www.packtpub.com/web-development/full-stack-react-projects-second-edition"><img src="https://mernbook.s3.amazonaws.com/git+/Book_2Ed.jpg" align="center" width="400" alt="Full-Stack React Projects"></a>
-
-React combined with industry-tested, server-side technologies, such as Node, Express, and MongoDB, enables you to develop and deploy robust real-world full-stack web apps. This updated second edition focuses on the latest versions and conventions of the technologies in this stack, along with their new features such as Hooks in React and async/await in JavaScript. The book also explores advanced topics such as implementing real-time bidding, a web-based classroom app, and data visualization in an expense tracking app.
-
-Full-Stack React Projects will take you through the process of preparing the development environment for MERN stack-based web development, creating a basic skeleton app, and extending it to build six different web apps. You'll build apps for social media, classrooms, media streaming, online marketplaces with real-time bidding, and web-based games with virtual reality features. Throughout the book, you'll learn how MERN stack web development works, extend its capabilities for complex features, and gain actionable insights into creating MERN-based apps, along with exploring industry best practices to meet the ever-increasing demands of the real world.
-
-Things you'll learn in this book:
-
-- Extend a MERN-based application to build a variety of applications
-- Add real-time communication capabilities with Socket.IO
-- Implement data visualization features for React applications using Victory
-- Develop media streaming applications using MongoDB GridFS
-- Improve SEO for your MERN apps by implementing server-side rendering with data
-- Implement user authentication and authorization using JSON web tokens
-- Set up and use React 360 to develop user interfaces with VR capabilities
-- Make your MERN stack applications reliable and scalable with industry best practices
-
-If you feel this book is for you, get your [copy](https://www.amazon.com/dp/1839215410) today!
+Built as a team project for **2808ICT Secure Development Operations** at Griffith University (2025).
 
 ---
+
+## Architecture
+
+The app runs as four Docker containers on internal Docker networks:
+
+| Container | Purpose |
+|---|---|
+| **Web app** | React front end and Node.js / Express back end |
+| **MongoDB** | Database, with a Docker volume for persistent data |
+| **Mongo Express** | Web interface for managing the database |
+| **Nginx** | Reverse proxy that serves the app over HTTPS |
+
+```
+User (browser) --HTTPS--> Nginx proxy --> MERN web app --> MongoDB
+                                                              ^
+                                     Mongo Express -----------+
+```
+
+Configuration is passed to the containers through **environment variables**, and the services are defined in `docker-compose.yml` with internal networks, exposed ports and volumes. The project was deployed and demonstrated on an **AWS virtual machine** using the Docker command line.
+
+---
+
+## Security testing
+
+- Ran automated scans with **OWASP ZAP** (spider crawl and passive scan) in its own container against the running app
+- Reviewed each finding manually and classified it using **CWE** codes
+- Scan results are in the [`security-results`](security-results) folder
+
+### My finding: Exposed X-Powered-By header (CWE-200, Information Exposure)
+
+- **Detection:** ZAP's passive scan flagged an `X-Powered-By: Express` header in HTTP responses. I confirmed it manually with `curl -I`.
+- **Risk:** The header tells attackers the back end runs Express.js, which helps them look for framework-specific exploits.
+- **Fix:** Disabled the header in the Express server before the routes are set up:
+
+  ```js
+  app.disable('x-powered-by');
+  ```
+
+- **Verification:** Rebuilt and redeployed the containers, then confirmed with `curl -I` that the header was gone.
+
+---
+
+## Run it yourself
+
+Requires Docker and Docker Compose.
+
+```bash
+git clone https://github.com/namahi075/mern-social.git
+cd mern-social
+docker compose up -d --build
+```
+
+Then open the app in your browser over HTTPS. Check `docker-compose.yml` for the exact ports. The lab used a self-signed certificate, so your browser will show a warning. Certificates and private keys are not stored in this repo: generate your own for local testing.
+
+To stop everything:
+
+```bash
+docker compose down
+```
+
+---
+
+## Tech stack
+
+**Docker** · **Docker Compose** · **Nginx** · **MongoDB** · **Mongo Express** · **Node.js** · **Express** · **React** · **OWASP ZAP** · **AWS EC2**
+
+## My contribution
+
+- Containerised the application and wrote the Docker Compose configuration (with a teammate)
+- Found, verified and fixed the CWE-200 information exposure vulnerability
+- Co-wrote the technical report and recorded the demonstration video
+
+## Credits
+
+The original MERN Social application is by [Shama Hoque](https://github.com/shamahoque/mern-social). This repository adds the containerisation, HTTPS proxy and security testing work.
